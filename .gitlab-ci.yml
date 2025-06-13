@@ -1,0 +1,30 @@
+image: maven:3.8.5-jdk-17
+
+stages:
+  - build
+  - deploy
+
+variables:
+  AWS_EC2_USER: "ubuntu"
+  AWS_EC2_HOST: "18.218.41.214"
+  PRIVATE_KEY: $AWS_SSH_PRIVATE_KEY
+
+before_script:
+  - apt-get update -qy
+  - apt-get install -y openssh-client
+
+build:
+  stage: build
+  script:
+    - mvn clean package -DskipTests
+
+deploy:
+  stage: deploy
+  script:
+    - mkdir -p ~/.ssh
+    - echo "$PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - ssh -o StrictHostKeyChecking=no $AWS_EC2_USER@$AWS_EC2_HOST "mkdir -p ~/app"
+    - scp target/bookclub-0.0.1-SNAPSHOT.jar $AWS_EC2_USER@$AWS_EC2_HOST:~/app/app.jar
+    - ssh $AWS_EC2_USER@$AWS_EC2_HOST "nohup java -jar ~/app/app.jar > ~/app/log.txt 2>&1 &"
+

@@ -1,0 +1,24 @@
+type Book {
+    book_id: ID!
+    book_name: String!
+    book_descr: String!
+    author_name: String!
+    owner: Member
+    borrower: Member
+    holding_member: Member
+    
+}
+
+type Member{
+    member_id: ID!
+    member_name: String!
+    member_phone: String
+    member_city: String
+}
+
+type Query {
+    getBooks: [Book]
+    getBookById(id: ID!): Book
+    getMembers: [Member]
+    getMemberById(id: ID!): Member
+}   
