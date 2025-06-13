@@ -11,7 +11,7 @@ import com.bookclub.repository.BookRepository;
 @Controller
 @CrossOrigin(origins = "http://localhost:3000")
 public class BookQueryController{
-    
+    //Controller
     private BookRepository bookRepository;
 
     public BookQueryController(BookRepository bookRepository){

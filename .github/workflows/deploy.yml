@@ -1,0 +1,38 @@
+name: CI/CD to EC2
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Set up Java
+        uses: actions/setup-java@v3
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Build with Maven
+        run: mvn clean package -DskipTests
+
+      - name: Save EC2 key
+        run: |
+          echo "${{ secrets.EC2_KEY }}" > ec2_key.pem
+          chmod 400 ec2_key.pem
+
+      - name: Copy JAR to EC2
+        run: |
+          scp -i ec2_key.pem -o StrictHostKeyChecking=no target/*.jar ${{ secrets.EC2_HOST }}:~/springboot-deploy/app.jar
+
+      - name: Restart App on EC2
+        run: |
+          ssh -i ec2_key.pem -o StrictHostKeyChecking=no ${{ secrets.EC2_HOST }} << 'EOF'
+            pkill -f 'java -jar' || true
+            nohup java -jar ~/springboot-deploy/app.jar > ~/springboot-deploy/output.log 2>&1 &
+          EOF
