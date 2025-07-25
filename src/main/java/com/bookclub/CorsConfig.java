@@ -21,7 +21,7 @@ public class CorsConfig {
     public CorsFilter corsFilter() {
         System.out.println("Setting CORS config");
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowCredentials(false);
+        config.setAllowCredentials(true);
         //config.addAllowedOriginPattern("*"); // Allows any origin
          config.setAllowedOrigins(Arrays.asList(allowedOrigins));
         config.addAllowedHeader("*");        // Allows any header
