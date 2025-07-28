@@ -24,10 +24,15 @@ public class CorsConfig {
         config.setAllowCredentials(true);
         //config.addAllowedOriginPattern("*"); // Allows any origin
         // config.setAllowedOrigins(Arrays.asList(allowedOrigins));
+         System.out.println("Active origins: " + Arrays.toString(allowedOrigins));
          config.setAllowedOriginPatterns(Arrays.asList(allowedOrigins));
 
-         config.addAllowedHeader("*");        // Allows any header
-        config.addAllowedMethod("*");        // Allows any HTTP method
+         //config.addAllowedHeader("*");        // Allows any header
+         config.setAllowedHeaders(Arrays.asList("Content-Type", "Authorization", "X-Requested-With", "Origin", "Accept"));
+         config.setExposedHeaders(Arrays.asList("Authorization", "Content-Type"));
+
+
+         config.addAllowedMethod("*");        // Allows any HTTP method
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config); // Applies to all endpoints
