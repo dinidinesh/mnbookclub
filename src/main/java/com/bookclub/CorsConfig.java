@@ -23,8 +23,10 @@ public class CorsConfig {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowCredentials(true);
         //config.addAllowedOriginPattern("*"); // Allows any origin
-         config.setAllowedOrigins(Arrays.asList(allowedOrigins));
-        config.addAllowedHeader("*");        // Allows any header
+        // config.setAllowedOrigins(Arrays.asList(allowedOrigins));
+         config.setAllowedOriginPatterns(Arrays.asList(allowedOrigins));
+
+         config.addAllowedHeader("*");        // Allows any header
         config.addAllowedMethod("*");        // Allows any HTTP method
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
