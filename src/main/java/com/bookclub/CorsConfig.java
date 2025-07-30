@@ -32,7 +32,9 @@ public class CorsConfig {
          config.setExposedHeaders(Arrays.asList("Authorization", "Content-Type"));
 
 
-         config.addAllowedMethod("*");        // Allows any HTTP method
+         //config.addAllowedMethod("*");
+         config.setAllowedMethods(Arrays.asList("GET", "POST", "OPTIONS", "PUT", "DELETE", "PATCH"));
+        // Allows any HTTP method
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config); // Applies to all endpoints
