@@ -7,7 +7,7 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 @SpringBootApplication
-@EntityScan(basePackages = "com.bookclub.data")
+@EntityScan(basePackages = "com.bookclub.model")
 @EnableJpaRepositories(basePackages = "com.bookclub.repository")
 @ComponentScan(basePackages = "com.bookclub")
 public class MnbookclubApplication {

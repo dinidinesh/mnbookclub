@@ -34,5 +34,6 @@ jobs:
         run: |
           ssh -i ec2_key.pem -o StrictHostKeyChecking=no ${{ secrets.EC2_HOST }} << 'EOF'
             pkill -f 'java -jar' || true
-            nohup java -jar ~/springboot-deploy/app.jar > ~/springboot-deploy/output.log 2>&1 &
+            nohup java -jar ~/springboot-deploy/app.jar --spring.profiles.active=prod > ~/springboot-deploy/output.log 2>&1 &
           EOF
+
