@@ -56,7 +56,7 @@ public class CorsConfig {
     @Bean
     @Profile("prod")
     public CorsFilter prodCorsFilter() {
-        System.out.println("CORS filter initializing for prod mode with allowed origins: " + Arrays.toString(allowedOrigins));
+        System.out.println("CORS filter initializing for prod mode with allowed origins 1: " + Arrays.toString(allowedOrigins));
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowCredentials(true);
         config.setAllowedOrigins(Arrays.asList(allowedOrigins));
