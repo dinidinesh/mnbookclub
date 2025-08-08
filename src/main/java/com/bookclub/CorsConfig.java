@@ -59,9 +59,12 @@ public class CorsConfig {
         System.out.println("CORS filter initializing for prod mode with allowed origins 1: " + Arrays.toString(allowedOrigins));
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowCredentials(true);
+        System.out.println("Active origins: " + Arrays.toString(allowedOrigins));
         config.setAllowedOrigins(Arrays.asList(allowedOrigins));
-        config.setAllowedMethods(Arrays.asList("GET", "POST", "OPTIONS"));
-        config.addAllowedHeader("*");
+        config.setAllowedHeaders(Arrays.asList("Content-Type", "Authorization", "X-Requested-With", "Origin", "Accept"));
+        config.setExposedHeaders(Arrays.asList("Authorization", "Content-Type"));
+        config.setAllowedMethods(Arrays.asList("GET", "POST", "OPTIONS", "PUT", "DELETE", "PATCH"));
+        //config.addAllowedHeader("*");
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);
