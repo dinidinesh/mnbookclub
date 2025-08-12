@@ -7,6 +7,9 @@ import org.springframework.data.jpa.repository.Query;
 import java.util.Optional;
 
 public interface MemberOtpRepository extends JpaRepository<MemberOtp, Long> {
-    @Query("SELECT o FROM MemberOtp o WHERE o.memberId = :memberId ORDER BY o.expiresAt DESC LIMIT 1")
-    Optional<MemberOtp> findLatestByMemberId(Long memberId);
+    // gets the latest by expiresAt
+    Optional<MemberOtp> findFirstByMemberIdOrderByExpiresAtDesc(Long memberId);
+
+    // handy for cleanup on success
+    void deleteByMemberId(Long memberId);
 }

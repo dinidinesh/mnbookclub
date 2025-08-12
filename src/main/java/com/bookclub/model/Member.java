@@ -8,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
 
 @Entity
 //@Data
@@ -44,6 +45,9 @@ public class Member{
     @Column(name="MEMBER_CITY")
     private String city;
 
+    @Column(name="zip_code")
+    private String zipCode;
+
     @Column(name="PASSWORD_HASH")
     private String password_hash;
 
@@ -59,6 +63,7 @@ public class Member{
     @Column(name="STATUS")
     private String status;
 
-    @Column(name="REGISTERED_AT")
+    @CreationTimestamp
+    @Column(name = "registered_at", columnDefinition = "timestamp(6)", updatable = false, nullable = false)
     private String registered_at;
 }

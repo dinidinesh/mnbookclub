@@ -19,8 +19,8 @@ public class MemberOtp {
     @Column(name="ID")
     private Long id;
 
-    @Column(name="MEMBER_EMAIL")
-    private String memberId;
+    @Column(name="MEMBER_id")
+    private Long memberId;
 
     @Column(name="OTP_CODE")
     private String otpCode;
@@ -28,12 +28,16 @@ public class MemberOtp {
     @Column(name="EXPIRES_AT")
     private LocalDateTime expiresAt;
 
+    @Column(name="member_email")
+    private String memberEmail;
+
     public MemberOtp() {}
 
-    public MemberOtp(String memberId, String otpCode, LocalDateTime expiresAt) {
+    public MemberOtp(Long memberId, String memberEmail, String otpCode, LocalDateTime expiresAt) {
         this.memberId = memberId;
         this.otpCode = otpCode;
         this.expiresAt = expiresAt;
+        this.memberEmail = memberEmail;
     }
 
 
