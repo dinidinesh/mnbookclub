@@ -3,6 +3,7 @@ package com.bookclub.graphql;
 import com.bookclub.service.errors.AccountNotVerifiedException;
 import com.bookclub.service.errors.EmailAlreadyRegisteredException;
 import com.bookclub.service.errors.InvalidCredentialsException;
+import com.bookclub.service.errors.OtpNotVerifiedException;
 import graphql.GraphQLError;
 import graphql.GraphqlErrorBuilder;
 import graphql.schema.DataFetchingEnvironment;
@@ -34,6 +35,14 @@ public class GraphqlExceptionResolverConfig {
                     return GraphqlErrorBuilder.newError(env)
                             .message("Your account has not been verified yet. \\nPlease check your email for the verification link\\n or contact the administrator.")
                             .extensions(Map.of("code", "ACCOUNT_NOT_VERIFIED"))
+                            .build();
+                }
+
+                if (ex instanceof OtpNotVerifiedException) {
+                    System.out.println("GraphqlExceptionResolver: OtpNotVerifiedException");
+                    return GraphqlErrorBuilder.newError(env)
+                            .message("Your email is not verified. Please verify your email with OTP and try again.")
+                            .extensions(Map.of("code", "PENDING_EMAIL"))
                             .build();
                 }
 

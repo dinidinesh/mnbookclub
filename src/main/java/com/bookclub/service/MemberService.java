@@ -10,6 +10,7 @@ import com.bookclub.repository.MemberRepository;
 import com.bookclub.service.errors.AccountNotVerifiedException;
 import com.bookclub.service.errors.EmailAlreadyRegisteredException;
 import com.bookclub.service.errors.InvalidCredentialsException;
+import com.bookclub.service.errors.OtpNotVerifiedException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -102,9 +103,18 @@ public class MemberService {
             throw new InvalidCredentialsException("Invalid email or password.");
         }
         if(!"APPROVED".equals(member.getStatus())){
-            System.out.println("Account not approved yet");
-            throw new AccountNotVerifiedException("Account not approved yet");
+            if("PENDING_ADMIN_APPROVAL".equals(member.getStatus())){
+                System.out.println("Account not approved yet");
+                throw new AccountNotVerifiedException("Account not approved yet");
+            }else if("PENDING_EMAIL".equals(member.getStatus())){
+                System.out.println("OTP not verified");
+                throw new OtpNotVerifiedException(
+                    "Please verify your email with the OTP sent.");
+            }else{
+                throw new RuntimeException("Unknown account status: " + member.getStatus());
+            }
         }
+
         System.out.println("Login successful");
         return member;
     }
