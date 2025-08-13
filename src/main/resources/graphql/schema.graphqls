@@ -28,7 +28,7 @@ input RegisterMemberInput {
 # Book Types
 # =========================
 type Book {
-  bookId: ID!
+  bookId: String!
   bookName: String
   bookDescription: String
   authorName: String
