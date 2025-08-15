@@ -14,7 +14,7 @@ public class Book {
     @Column(name = "book_name")
     private String bookName;
 
-    @Column(name = "book_descr")
+    @Column(name = "book_descr",  columnDefinition = "TEXT")
     private String bookDescription;
 
     @Column(name = "author_name")
