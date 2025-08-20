@@ -37,6 +37,16 @@ type Book {
   holdingMember: Member
 }
 
+input CreateBookInput {
+   bookId: ID!
+  bookName: String!
+  authorName: String
+  bookDescr: String
+  ownerId: ID
+  borrowerId: ID
+  holdingMemberId: ID
+}
+
 # =========================
 # Generic Response Types
 # =========================
@@ -56,6 +66,7 @@ type AuthPayload {
 type Query {
   getBooks: [Book]
   pendingMembers: [Member]
+  getMembers: [Member]
 }
 
 # =========================
@@ -66,4 +77,5 @@ type Mutation {
   verifyOtp(email: String!, otp: String!): MessageResponse
   login(email: String!, password: String!): AuthPayload!
   approveMember(memberId: ID!): MessageResponse
+  createBook(input: CreateBookInput!): Book!
 }
