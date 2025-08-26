@@ -1,9 +1,11 @@
 package com.bookclub.controller;
 
 import com.bookclub.dto.CreateBookInput;
+import com.bookclub.dto.UpdateBookInput;
 import com.bookclub.model.BookForm;
 import com.bookclub.model.Member;
 import com.bookclub.repository.MemberRepository;
+import jakarta.persistence.PersistenceContext;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.propertyeditors.CustomNumberEditor;
 import org.springframework.graphql.data.method.annotation.Argument;
@@ -20,6 +22,7 @@ import com.bookclub.model.Book;
 import com.bookclub.repository.BookRepository;
 import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.*;
+import jakarta.persistence.EntityManager;
 
 import java.util.List;
 
@@ -32,6 +35,9 @@ public class BookGraphQLController{
     //Controller
     private BookRepository bookRepository;
     private MemberRepository memberRepository;
+
+    @PersistenceContext
+    private EntityManager em;
 
     public BookGraphQLController(BookRepository bookRepository, MemberRepository memberRepository){
         this.bookRepository = bookRepository;
@@ -77,8 +83,8 @@ public class BookGraphQLController{
         Member owner = resolveMember(input.ownerId());
         Member holding = resolveMember(input.holdingMemberId());
         Member borrower = resolveMember(input.borrowerId());
-        System.out.println("Resolved Member while creating a book : "+ owner.getEmail());
-        System.out.println("Book Description in controller : "+ input.bookDescr());
+        //System.out.println("Resolved Member while creating a book : "+ owner.getEmail());
+        //System.out.println("Book Description in controller : "+ input.bookDescr());
         Book book = Book.builder()
                 .bookId(input.bookId().trim())
                 .bookName(input.bookName())
@@ -90,6 +96,38 @@ public class BookGraphQLController{
                 .build();
 
         return bookRepository.save(book);
+    }
+    @MutationMapping
+    @Transactional
+    public Book updateBook(@Argument("bookId") String originalBookId, @Argument("input") UpdateBookInput input) {
+        // ensure the row exists up-front (for clearer error)
+        bookRepository.findById(originalBookId)
+                .orElseThrow(() -> new IllegalArgumentException("Book not found: " + originalBookId));
+
+        int rows = bookRepository.updateInPlace(
+                originalBookId,
+                input.bookId(),
+                input.bookName(),
+                input.authorName(),
+                input.bookDescr(),
+                toLong(input.ownerId()),
+                toLong(input.holdingMemberId()),
+                toLong(input.borrowerId())
+        );
+        if (rows == 0) {
+            throw new IllegalStateException("No row updated for id: " + originalBookId);
+        }
+
+        // clear persistence context so we don't read a stale entity cached under old id
+        em.flush();
+        em.clear();
+
+        return bookRepository.findById(input.bookId())
+                .orElseThrow(() -> new IllegalStateException("Updated book not found with id: " + input.bookId()));
+    }
+
+    private static Long toLong(String s) {
+        return (s == null || s.isBlank()) ? null : Long.valueOf(s);
     }
 
     private Member resolveMember(String id) {

@@ -47,6 +47,16 @@ input CreateBookInput {
   holdingMemberId: ID
 }
 
+input UpdateBookInput {
+  bookId: String!            # NEW (can be a new ID; the original comes in the path arg)
+  bookName: String!
+  authorName: String
+  bookDescr: String
+  ownerId: ID
+  holdingMemberId: ID
+  borrowerId: ID
+}
+
 # =========================
 # Generic Response Types
 # =========================
@@ -78,4 +88,9 @@ type Mutation {
   login(email: String!, password: String!): AuthPayload!
   approveMember(memberId: ID!): MessageResponse
   createBook(input: CreateBookInput!): Book!
+}
+
+extend type Mutation {
+  # bookId (arg) = ORIGINAL id to locate the row
+  updateBook(bookId: String!, input: UpdateBookInput!): Book!
 }
