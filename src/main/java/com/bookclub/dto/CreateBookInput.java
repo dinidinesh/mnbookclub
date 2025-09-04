@@ -8,5 +8,4 @@ public record CreateBookInput(
         String ownerId,
         String holdingMemberId,
         String borrowerId
-        ) {
-}
+) {}

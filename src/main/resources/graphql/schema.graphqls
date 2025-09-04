@@ -33,8 +33,7 @@ type Book {
   bookDescription: String
   authorName: String
   owner: Member
-  borrower: Member
-  holdingMember: Member
+  activeLoan: BookLoan
 }
 
 input CreateBookInput {
@@ -43,9 +42,9 @@ input CreateBookInput {
   authorName: String
   bookDescr: String
   ownerId: ID
-  borrowerId: ID
   holdingMemberId: ID
-}
+  borrowerId: ID
+ }
 
 input UpdateBookInput {
   bookId: String!            # NEW (can be a new ID; the original comes in the path arg)
@@ -55,7 +54,7 @@ input UpdateBookInput {
   ownerId: ID
   holdingMemberId: ID
   borrowerId: ID
-}
+ }
 
 # =========================
 # Generic Response Types
@@ -94,3 +93,24 @@ extend type Mutation {
   # bookId (arg) = ORIGINAL id to locate the row
   updateBook(bookId: String!, input: UpdateBookInput!): Book!
 }
+
+
+enum LoanStatus { REQUESTED, HANDED_OVER, RETURN_REQUESTED, RECEIVED, CANCELLED, DECLINED, EXPIRED }
+
+type BookLoan {
+  loanId: ID!
+  book: Book!
+  requester: Member
+  holder: Member
+  receiver: Member
+  status: LoanStatus!
+  requestedAt: String
+  handedOverAt: String
+  dueAt: String
+  returnedAt: String
+}
+
+extend type Query {
+  bookActiveLoan(bookId: ID!): BookLoan
+}
+

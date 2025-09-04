@@ -32,17 +32,17 @@ public class Book {
     @JoinColumn(name = "owner_id", foreignKey = @ForeignKey(name = "fk_book_owner"))
     private Member owner;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "borrower_id", foreignKey = @ForeignKey(name = "fk_book_borrower"))
+    //@ManyToOne(fetch = FetchType.LAZY)
+    //@JoinColumn(name = "borrower_id", foreignKey = @ForeignKey(name = "fk_book_borrower"))
 
 
 
 
-    private Member borrower;
+    //private Member borrower;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "holding_member_id", foreignKey = @ForeignKey(name = "fk_book_holding"))
-    private Member holdingMember;
+    //@ManyToOne(fetch = FetchType.LAZY)
+    //@JoinColumn(name = "holding_member_id", foreignKey = @ForeignKey(name = "fk_book_holding"))
+    //private Member holdingMember;
 
     // ✅ Required no-args constructor
     public Book() {}
