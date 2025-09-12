@@ -61,11 +61,13 @@ public class BookGraphQLController {
     @QueryMapping
     @Transactional(readOnly = true)
     public List<Book> getBooks() {
+        System.out.println("Fetching all books with owners");
         return bookRepository.findAllWithOwner();
     }
 
     @QueryMapping
     public Book getBook(@Argument String bookId) {
+        System.out.println("Fetching book with id " + bookId);
         return bookRepository.findById(bookId).orElse(null);
     }
 
@@ -76,16 +78,19 @@ public class BookGraphQLController {
 
     @SchemaMapping(typeName = "Book", field = "holdingMember")
     public Member resolveHoldingMember(Book book) {
+        System.out.println("Resolving holdingMember for book " + book.getBookId());
         return findActiveLoan(book.getBookId()).map(BookLoan::getHolder).orElse(null);
     }
 
     @SchemaMapping(typeName = "Book", field = "borrower")
     public Member resolveBorrower(Book book) {
+        System.out.println("Resolving borrower for book " + book.getBookId());
         return findActiveLoan(book.getBookId()).map(BookLoan::getRequester).orElse(null);
     }
 
     private Optional<BookLoan> findActiveLoan(String bookId) {
         try {
+            System.out.println("Finding active loan for book " + bookId);
             return bookLoanRepository.findActiveByBookId(bookId, ACTIVE_STATUSES);
         } catch (NoSuchMethodError | RuntimeException ignored) {
             // In case repo signature differs slightly, fall back to a simpler method name if provided in your repo

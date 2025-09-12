@@ -55,7 +55,7 @@ public class LoanReadService {
      */
     public Map<String, BookLoan> findMostRecentReceivedByBookIds(Collection<String> bookIds) {
         if (bookIds == null || bookIds.isEmpty()) return Map.of();
-        List<BookLoan> rows = loanRepo.findReceivedByBookIdsOrderByMostRecent(bookIds);
+        List<BookLoan> rows = loanRepo.findReceivedByBookIdsOrderByMostRecent(bookIds, LoanStatus.RECEIVED);
         Map<String, BookLoan> out = new LinkedHashMap<>();
         for (BookLoan l : rows) {
             String id = l.getBook().getBookId();
