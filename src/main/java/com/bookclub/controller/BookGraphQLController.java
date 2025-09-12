@@ -54,8 +54,14 @@ public class BookGraphQLController {
     // Queries
     // -------------------------
     @QueryMapping
-    public Iterable<Book> getBooks() {
+    public Iterable<Book> getBooks_old() {
         return bookRepository.findAllWithOwnerAndHolder(); // owner fetched; holder/borrower resolved via schema mappings
+    }
+
+    @QueryMapping
+    @Transactional(readOnly = true)
+    public List<Book> getBooks() {
+        return bookRepository.findAllWithOwner();
     }
 
     @QueryMapping
@@ -112,7 +118,8 @@ public class BookGraphQLController {
         Book saved = bookRepository.save(book);
 
         // Holder/Borrower now live on BookLoan
-        upsertOrClearActiveLoan(saved, input.holdingMemberId(), input.borrowerId());
+        //upsertOrClearActiveLoan(saved, input.holdingMemberId(), input.borrowerId());
+        seedLoanOnCreate(saved, input.holdingMemberId());
 
         return saved;
     }
@@ -142,7 +149,8 @@ public class BookGraphQLController {
                 .orElseThrow(() -> new IllegalStateException("Updated book not found with id: " + input.bookId()));
 
         // Holder/Borrower now live on BookLoan
-        upsertOrClearActiveLoan(updated, input.holdingMemberId(), input.borrowerId());
+        //upsertOrClearActiveLoan(updated, input.holdingMemberId(), input.borrowerId());
+        reconcileOnUpdate(updated, input.holdingMemberId(), input.borrowerId());
 
         return updated;
     }
@@ -160,46 +168,7 @@ public class BookGraphQLController {
                 .orElseThrow(() -> new IllegalArgumentException("Invalid memberId: " + id));
     }
 
-    /**
-     * Create/update (or clear) the single "active" loan for this book based on the provided holder/borrower inputs.
-     * Rules:
-     * - If both holder & borrower are null/blank => close any active loan (mark RECEIVED)
-     * - Else => upsert an active loan with status HANDED_OVER; holder := holdingMemberId; requester := borrowerId (or holder if borrower omitted)
-     */
-    private void upsertOrClearActiveLoan(Book book, String holdingMemberId, String borrowerId) {
-        Member holder = findMemberOrNull(holdingMemberId);
-        Member borrower = findMemberOrNull(borrowerId);
 
-        // Find any current active loan (e.g., HANDED_OVER, RETURN_REQUESTED)
-        Optional<BookLoan> activeOpt = findActiveLoan(book.getBookId());
-
-        // If both are absent => do not create. If an active loan exists, close it.
-        if (holder == null && borrower == null) {
-            activeOpt.ifPresent(active -> {
-                active.setStatus(LoanStatus.RECEIVED); // closed
-                active.setReceiver(null);               // or set to whoever returns it, if you capture that elsewhere
-                bookLoanRepository.save(active);
-            });
-            return; // <- IMPORTANT: nothing new is created
-        }
-
-        // At least one participant provided => ensure an active row exists/updated
-        BookLoan loan = activeOpt.orElseGet(() -> {
-            BookLoan nl = new BookLoan();
-            nl.setBook(book);
-            return nl;
-        });
-
-        // If only one is given, default the other to the same person (holder==borrower) to preserve semantics
-        if (holder == null && borrower != null) holder = borrower;
-        if (borrower == null && holder != null) borrower = holder;
-
-        loan.setHolder(holder);
-        loan.setRequester(borrower);
-        loan.setStatus(LoanStatus.HANDED_OVER);
-
-        bookLoanRepository.save(loan);
-    }
 
     /** Resolve a Member or return null when id is null/blank. Throws if id is non-blank but not found. */
     private Member findMemberOrNull(String id) {
@@ -208,4 +177,79 @@ public class BookGraphQLController {
         return memberRepository.findById(mid)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid memberId: " + id));
     }
+
+    /**
+     * CREATE flow:
+     * Always create a RECEIVED snapshot so the system shows a current holder.
+     * If a holding member is provided, they become the holder; else fall back to owner.
+     * Borrower is intentionally ignored during CREATE (requirement).
+     */
+    private void seedLoanOnCreate(Book book, String holdingMemberId) {
+        Member holder = findMemberOrNull(holdingMemberId);
+        if (holder == null) holder = book.getOwner(); // fallback
+
+        BookLoan snapshot = new BookLoan();
+        snapshot.setBook(book);
+        //snapshot.setRequester(holder);   // safe placeholder to satisfy non-null if needed
+        snapshot.setHolder(holder);
+        //snapshot.setReceiver(holder);
+        snapshot.setStatus(LoanStatus.HANDED_OVER);
+
+        bookLoanRepository.save(snapshot);
+    }
+
+    /**
+     * UPDATE flow:
+     * - If borrowerId present -> upsert active loan with HANDED_OVER and make borrower the holder.
+     * - If borrowerId absent and holdingMemberId present:
+     *     - If an active loan exists, close it as RECEIVED to that member.
+     *     - If no active loan exists, create a RECEIVED snapshot to that member.
+     * - If both absent -> do nothing.
+     */
+    private void reconcileOnUpdate(Book book, String holdingMemberId, String borrowerId) {
+        //System.out.println("Reconciling book " + book.getBookId() + " with holdingMemberId=" + holdingMemberId + " and borrowerId=" + borrowerId);
+        Member chosenHolder = findMemberOrNull(holdingMemberId);
+        Member borrower     = findMemberOrNull(borrowerId);
+
+        Optional<BookLoan> activeOpt = findActiveLoan(book.getBookId());
+
+        // Case A: borrower selected -> hand over (HANDED_OVER) and borrower becomes holder
+        if (borrower != null) {
+            //System.out.println("Case A: borrower selected -> hand over (HANDED_OVER) and borrower becomes holder");
+            BookLoan loan = activeOpt.orElseGet(() -> {
+                BookLoan nl = new BookLoan();
+                nl.setBook(book);
+                return nl;
+            });
+            loan.setRequester(borrower);
+            //loan.setHolder(borrower);                 // borrower now holds it
+            loan.setReceiver(borrower);               // for legacy consistency
+            loan.setStatus(LoanStatus.HANDED_OVER);
+            bookLoanRepository.save(loan);
+            return;
+        }     // Case B: no borrower selected, but holder chosen -> ensure current holder is recorded as RECEIVED
+        if (chosenHolder != null && borrower == null) {
+            //System.out.println("Case B: no borrower selected, but holder chosen -> ensure current holder is recorded as RECEIVED");
+            if (activeOpt.isPresent()) {
+                BookLoan active = activeOpt.get();
+                active.setStatus(LoanStatus.RECEIVED);
+                active.setReceiver(null);
+                active.setHolder(chosenHolder);      // update who now holds it
+                bookLoanRepository.save(active);
+            } else {
+                System.out.println("Creating new RECEIVED snapshot for holder " + chosenHolder.getId());
+                BookLoan snapshot = new BookLoan();
+                snapshot.setBook(book);
+                //snapshot.setRequester(chosenHolder);
+                snapshot.setHolder(chosenHolder);
+                snapshot.setReceiver(null);
+                snapshot.setStatus(LoanStatus.RECEIVED);
+                bookLoanRepository.save(snapshot);
+            }
+            return;
+        }
+
+        // Case C: nothing provided -> leave as-is
+    }
+
 }

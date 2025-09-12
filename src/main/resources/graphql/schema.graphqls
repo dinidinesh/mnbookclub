@@ -76,6 +76,7 @@ type Query {
   getBooks: [Book]
   pendingMembers: [Member]
   getMembers: [Member]
+  admins: [Member]
 }
 
 # =========================
@@ -92,6 +93,10 @@ type Mutation {
 extend type Mutation {
   # bookId (arg) = ORIGINAL id to locate the row
   updateBook(bookId: String!, input: UpdateBookInput!): Book!
+  bookActiveLoan(bookId: ID!): BookLoan
+  requestBorrow(bookId: ID!, requesterId: ID!): BookLoan!
+  approveBorrow(loanId: ID!): BookLoan!
+  returnBook(bookId: String!, receiverId: ID!): BookLoan!
 }
 
 
@@ -110,7 +115,5 @@ type BookLoan {
   returnedAt: String
 }
 
-extend type Query {
-  bookActiveLoan(bookId: ID!): BookLoan
-}
+
 

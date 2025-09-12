@@ -44,4 +44,12 @@ public interface BookRepository extends JpaRepository<Book, String> {
     where b.bookId in :ids
     """)
     List<Book> findAllWithOwnerAndHolderByIds(@Param("ids") Collection<String> ids);
+
+    // BookRepository.java
+    @Query("""
+  select b
+  from Book b
+  left join fetch b.owner
+""")
+    List<Book> findAllWithOwner();
 }

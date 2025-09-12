@@ -30,7 +30,7 @@ public class BookLoan {
     private Member requester;
 
     /** Who currently holds the physical book */
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
     @JoinColumn(name = "holder_id")
     private Member holder;
 

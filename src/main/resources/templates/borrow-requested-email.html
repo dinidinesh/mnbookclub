@@ -1,0 +1,47 @@
+<!doctype html>
+<html>
+<body style="font-family:Arial,sans-serif;line-height:1.6">
+<h2>
+    Borrow request for
+    <span th:text="${bookTitle}">Book Title</span>
+</h2>
+
+<p th:if="${holderName != null}">
+    Hello <strong th:text="${holderName}">Member</strong>,
+</p>
+<p th:if="${holderName == null}">
+    Hello,
+</p>
+
+<p>
+    <b th:text="${requesterName}">Requester Name</b>
+    (<a th:href="'mailto:' + ${requesterEmail}" th:text="${requesterEmail}">requester@example.com</a>)
+    has requested to borrow
+    <i th:text="${bookName}">Book Title</i>
+    (ID: <span th:text="${bookId}">BK-001</span>).
+</p>
+
+<p>When you hand over the book, click the button to mark it as lent:</p>
+
+<p style="margin:16px 0">
+    <a th:href="${lendUrl}"
+       style="display:inline-block;padding:10px 16px;background:#2563eb;color:#fff;text-decoration:none;border-radius:6px;font-weight:600">
+        Mark as Lent
+    </a>
+</p>
+
+<p th:if="${holderName != null}">
+    If this book is no longer with you, you can ignore this message or forward it to the current holder.
+</p>
+
+<hr/>
+
+<p style="font-size:12px;color:#666;margin:0">
+    If no holder is associated with this book, this message was sent to our coordinator:
+    <a th:href="'mailto:' + ${coordinatorEmail}" th:text="${coordinatorEmail}">coordinator@example.com</a>.
+</p>
+<p style="font-size:12px;color:#666;margin:0">
+    You’re seeing this because a member initiated a borrow request from the website.
+</p>
+</body>
+</html>

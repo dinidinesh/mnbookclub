@@ -6,5 +6,8 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 // AppLoansProps.java
 
 @ConfigurationProperties(prefix = "app.loans")
-public record AppLoansProps(boolean enabled) {}
+public record AppLoansProps(
+        boolean enabled,
+        String baseUrl,
+        String lendPath) {}
 
