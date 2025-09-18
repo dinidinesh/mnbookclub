@@ -69,14 +69,42 @@ type AuthPayload {
   message: String
 }
 
+type Review {
+  reviewId: ID!
+  bookId: ID!
+  memberId: ID!         # or ID if you prefer
+  rating: Float
+  content: String!
+  approved: Boolean!
+  createdAt: String!
+}
+
+type ReviewStats {
+  count: Int!
+  averageRating: Float!   # 0.0 if none
+}
+
+input CreateReviewInput {
+  bookId: ID!
+  userId: ID!
+  content: String!
+  rating: Float             # optional; 1..5 if present
+}
+extend type Book {
+  reviewStats: ReviewStats!
+}
+
 # =========================
 # Queries
 # =========================
 type Query {
   getBooks: [Book]
-  pendingMembers: [Member]
+    getBook(bookId: ID!): Book
+ pendingMembers: [Member]
   getMembers: [Member]
   admins: [Member]
+  reviewsByBook(bookId: ID!, approvedOnly: Boolean = true): [Review!]!
+  reviewStats(bookId: ID!): ReviewStats!
 }
 
 # =========================
@@ -88,6 +116,7 @@ type Mutation {
   login(email: String!, password: String!): AuthPayload!
   approveMember(memberId: ID!): MessageResponse
   createBook(input: CreateBookInput!): Book!
+  createReview(input: CreateReviewInput!): Review!
 }
 
 extend type Mutation {

@@ -2,11 +2,13 @@ package com.bookclub.graphql;
 
 import com.bookclub.dto.AppLoansProps;
 
+import com.bookclub.dto.ReviewStats;
 import com.bookclub.model.Book;
 import com.bookclub.model.BookLoan;
 import com.bookclub.model.Member;
 import com.bookclub.repository.BookLoanRepository;
 import com.bookclub.service.BookLoanService;
+import com.bookclub.service.ReviewService;
 import com.bookclub.utils.BookStatus;
 import com.bookclub.utils.LoanStatus;
 import org.springframework.graphql.data.method.annotation.BatchMapping;
@@ -30,10 +32,12 @@ public class BookFieldResolvers {
     private final BookLoanService loanService;
     private final AppLoansProps props;
     private final BookLoanRepository bookLoanRepository;
+    private final ReviewService reviewService;
 
-    public BookFieldResolvers(BookLoanService loanService, AppLoansProps props, BookLoanRepository bookLoanRepository) {
+    public BookFieldResolvers(BookLoanService loanService, AppLoansProps props, BookLoanRepository bookLoanRepository, ReviewService reviewService) {
         this.loanService = loanService; this.props = props;
         this.bookLoanRepository = bookLoanRepository;
+        this.reviewService = reviewService;
     }
 
     @SchemaMapping(typeName = "Book", field = "status")
@@ -47,6 +51,11 @@ public class BookFieldResolvers {
                     default               -> BookStatus.AVAILABLE;
                 })
                 .orElse(BookStatus.AVAILABLE);
+    }
+
+    @SchemaMapping(typeName = "Book", field = "reviewStats")
+    public ReviewStats reviewStats(Book book) {
+        return reviewService.stats(book.getBookId());
     }
 
 //    // BookFieldResolvers.java
