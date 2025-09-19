@@ -106,6 +106,13 @@ type Query {
   admins: [Member]
   reviewsByBook(bookId: ID!, approvedOnly: Boolean = true): [Review!]!
   reviewStats(bookId: ID!): ReviewStats!
+  """
+    Full-text-ish search across bookId, bookName (title), and authorName.
+    - q: search text (case-insensitive, partial matches)
+    - offset: zero-based row offset (default 0)
+    - limit: max rows to return (default 20, max 100)
+    """
+    searchBooks(q: String, offset: Int = 0, limit: Int = 20): [Book!]!
 }
 
 # =========================

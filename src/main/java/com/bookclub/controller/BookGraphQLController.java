@@ -8,6 +8,7 @@ import com.bookclub.model.Member;
 import com.bookclub.repository.BookLoanRepository;
 import com.bookclub.repository.BookRepository;
 import com.bookclub.repository.MemberRepository;
+import com.bookclub.service.BookService;
 import com.bookclub.utils.LoanStatus;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -31,6 +32,7 @@ public class BookGraphQLController {
     private final BookRepository bookRepository;
     private final MemberRepository memberRepository;
     private final BookLoanRepository bookLoanRepository;
+    private final BookService service;
 
     @PersistenceContext
     private EntityManager em;
@@ -38,11 +40,12 @@ public class BookGraphQLController {
     public BookGraphQLController(
             BookRepository bookRepository,
             MemberRepository memberRepository,
-            BookLoanRepository bookLoanRepository
+            BookLoanRepository bookLoanRepository, BookService service
     ) {
         this.bookRepository = bookRepository;
         this.memberRepository = memberRepository;
         this.bookLoanRepository = bookLoanRepository;
+        this.service = service;
     }
 
     @InitBinder
@@ -255,6 +258,13 @@ public class BookGraphQLController {
         }
 
         // Case C: nothing provided -> leave as-is
+    }
+
+    @QueryMapping
+    public List<Book> searchBooks(@Argument String q,
+                                  @Argument Integer offset,
+                                  @Argument Integer limit) {
+        return service.search(q, offset, limit);
     }
 
 }

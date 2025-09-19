@@ -1,5 +1,6 @@
 package com.bookclub.repository;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import com.bookclub.model.Book;
 import org.springframework.data.jpa.repository.Modifying;
@@ -52,4 +53,15 @@ public interface BookRepository extends JpaRepository<Book, String> {
   left join fetch b.owner
 """)
     List<Book> findAllWithOwner();
+
+    @Query("""
+        SELECT b FROM Book b
+        WHERE (:q IS NULL OR :q = '' OR
+              LOWER(b.bookId)    LIKE LOWER(CONCAT('%', :q, '%')) OR
+              LOWER(b.bookName)  LIKE LOWER(CONCAT('%', :q, '%')) OR
+              LOWER(b.authorName)LIKE LOWER(CONCAT('%', :q, '%'))
+        )
+        ORDER BY b.bookName ASC
+    """)
+    List<Book> search(@Param("q") String q, Pageable pageable);
 }
