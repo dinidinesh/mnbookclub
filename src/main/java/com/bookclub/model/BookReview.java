@@ -24,6 +24,11 @@ public class BookReview {
     @Column(name = "member_id", nullable = false)
     private Long memberId;
 
+    /** Who currently holds the physical book */
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = "member_id", insertable = false, updatable = false)
+    private Member member;
+
     @Column(name = "rating")
     private Double rating; // 1..5 or null
 

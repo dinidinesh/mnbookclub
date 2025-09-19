@@ -73,6 +73,7 @@ type Review {
   reviewId: ID!
   bookId: ID!
   memberId: ID!         # or ID if you prefer
+  member: Member!
   rating: Float
   content: String!
   approved: Boolean!
