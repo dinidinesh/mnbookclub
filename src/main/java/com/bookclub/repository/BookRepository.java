@@ -1,5 +1,6 @@
 package com.bookclub.repository;
 
+import com.bookclub.model.AuthorCountProjection;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import com.bookclub.model.Book;
@@ -64,4 +65,32 @@ public interface BookRepository extends JpaRepository<Book, String> {
         ORDER BY b.bookName ASC
     """)
     List<Book> search(@Param("q") String q, Pageable pageable);
+
+    //Query to find books by author's name
+    @Query("""
+        SELECT b FROM Book b
+        WHERE LOWER(b.authorName) LIKE LOWER(CONCAT('%', :authorName, '%'))
+        ORDER BY b.bookName ASC
+    """)
+    List<Book> findByAuthorNameIgnoreCase(@Param("authorName") String authorName);
+
+    //Query to find distinct authro names
+    @Query("""
+        SELECT DISTINCT b.authorName FROM Book b
+        ORDER BY b.authorName ASC
+    """)
+    List<String> findDistinctAuthorNames();
+
+    boolean existsByBookId(String bookId);
+
+    @Query("""
+      select trim(b.authorName) as authorName,
+             count(b)            as bookCount
+      from Book b
+      where b.authorName is not null and trim(b.authorName) <> ''
+      group by trim(b.authorName)
+      having count(b) >= 3
+      order by trim(b.authorName) asc
+    """)
+    List<AuthorCountProjection> findAuthorCounts();
 }

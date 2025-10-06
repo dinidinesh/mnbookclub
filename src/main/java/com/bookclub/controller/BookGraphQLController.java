@@ -2,6 +2,7 @@ package com.bookclub.controller;
 
 import com.bookclub.dto.CreateBookInput;
 import com.bookclub.dto.UpdateBookInput;
+import com.bookclub.model.AuthorCount;
 import com.bookclub.model.Book;
 import com.bookclub.model.BookLoan;
 import com.bookclub.model.Member;
@@ -72,6 +73,11 @@ public class BookGraphQLController {
     public Book getBook(@Argument String bookId) {
         System.out.println("Fetching book with id " + bookId);
         return bookRepository.findById(bookId).orElse(null);
+    }
+
+    @QueryMapping
+    public List<String> authors() {
+        return bookRepository.findDistinctAuthorNames();
     }
 
     // -------------------------
@@ -265,6 +271,20 @@ public class BookGraphQLController {
                                   @Argument Integer offset,
                                   @Argument Integer limit) {
         return service.search(q, offset, limit);
+    }
+
+    @QueryMapping
+    public List<AuthorCount> authorsWithCounts() {
+        return bookRepository.findAuthorCounts()
+                .stream()
+                .map(p -> new AuthorCount(p.getAuthorName(), (int) p.getBookCount()))
+                .toList();
+        // For case-insensitive/native version, call findAuthorCountsCI() instead.
+    }
+
+    @QueryMapping
+    public List<Book> findByAuthorNameIgnoreCase(@Argument String authorName) {
+        return bookRepository.findByAuthorNameIgnoreCase(authorName);
     }
 
 }

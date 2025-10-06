@@ -95,6 +95,12 @@ extend type Book {
   reviewStats: ReviewStats!
 }
 
+type AuthorCount {
+  authorName: String
+  bookCount: Int
+}
+
+
 # =========================
 # Queries
 # =========================
@@ -113,6 +119,8 @@ type Query {
     - limit: max rows to return (default 20, max 100)
     """
     searchBooks(q: String, offset: Int = 0, limit: Int = 20): [Book!]!
+    findByAuthorNameIgnoreCase(authorName: String!): [Book!]!
+    authorsWithCounts: [AuthorCount]
 }
 
 # =========================
