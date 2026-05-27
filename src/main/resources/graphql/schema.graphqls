@@ -13,6 +13,13 @@ type Member {
   registeredAt: String
 }
 
+type Ebook {
+    ebookId: String!
+    fileName: String!
+    fileSize: String!
+    downloadUrl: String!
+}
+
 input RegisterMemberInput {
   memberName: String!
   email: String!
@@ -121,6 +128,7 @@ type Query {
     searchBooks(q: String, offset: Int = 0, limit: Int = 20): [Book!]!
     findByAuthorNameIgnoreCase(authorName: String!): [Book!]!
     authorsWithCounts: [AuthorCount]
+    getEbooks: [Ebook!]!
 }
 
 # =========================
@@ -159,6 +167,9 @@ type BookLoan {
   dueAt: String
   returnedAt: String
 }
+
+
+
 
 
 
