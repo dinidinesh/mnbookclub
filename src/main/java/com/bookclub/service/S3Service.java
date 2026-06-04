@@ -35,17 +35,23 @@ public class S3Service {
     }
 
     public List<EbookDTO> listEbooks() {
-        ListObjectsV2Request request = ListObjectsV2Request.builder()
-                .bucket(bucketName)
-                .prefix(ebooksFolder)
-                .build();
+        try {
+            System.out.println("Listing eBooks from S3 bucket: {}" + bucketName);
+            ListObjectsV2Request request = ListObjectsV2Request.builder()
+                    .bucket(bucketName)
+                    .prefix(ebooksFolder)
+                    .build();
 
-        ListObjectsV2Response response = s3Client.listObjectsV2(request);
-
-        return response.contents().stream()
-                .filter(obj -> !obj.key().equals(ebooksFolder + "/"))
-                .map(this::convertToEbookDto)
-                .collect(Collectors.toList());
+            ListObjectsV2Response response = s3Client.listObjectsV2(request);
+            System.out.println("Got the response from S3: {}" + response);
+            return response.contents().stream()
+                    .filter(obj -> !obj.key().equals(ebooksFolder + "/"))
+                    .map(this::convertToEbookDto)
+                    .collect(Collectors.toList());
+        }catch(Exception e){
+            System.err.println("Error listing eBooks from S3: {}" + e.getMessage());
+            throw new RuntimeException("Failed to list eBooks from S3", e);
+        }
     }
 
     private EbookDTO convertToEbookDto(S3Object s3Object) {
