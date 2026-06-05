@@ -36,7 +36,7 @@ public class S3Service {
 
     public List<EbookDTO> listEbooks() {
         try {
-            System.out.println("Listing eBooks from S3 bucket:  " + bucketName);
+            System.out.println("Listing eBooks from S3 bucket - " + bucketName);
             ListObjectsV2Request request = ListObjectsV2Request.builder()
                     .bucket(bucketName)
                     .prefix(ebooksFolder)
